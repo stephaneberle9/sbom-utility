@@ -26,6 +26,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/CycloneDX/sbom-utility/common"
 	"github.com/CycloneDX/sbom-utility/resources"
@@ -837,9 +839,10 @@ func containsFamilyName(licenseName string, familyName string) bool {
 	}
 
 	// Check if license name contains family name with spaces instead of dashes
-	// (e.g., 'Bouncy Castle' instead of 'Bouncy-Castle')
+	// (e.g., 'Bouncy Castle' instead of 'Bouncy-Castle'), again as whole words only
+	// (e.g., family name `Net` must not match license name `NetBSD`)
 	relaxedFamilyName := strings.ReplaceAll(familyName, "-", " ")
-	if strings.Contains(licenseName, relaxedFamilyName) {
+	if containsWholeWords(licenseName, relaxedFamilyName) {
 		return true
 	}
 
@@ -858,6 +861,32 @@ func containsFamilyName(licenseName string, familyName string) bool {
 		initials += string(word[0])
 	}
 	return familyName == initials
+}
+
+// Returns true if text contains words such that neither the character before nor the one after
+// the occurrence is a letter or digit (e.g., `BSD 4.3` is contained in `BSD 4.3 RENO License`
+// and in `(BSD 4.3)`, but not in `BSD 4.31`; `Net` is not contained in `NetBSD`).
+func containsWholeWords(text string, words string) bool {
+	if words == "" {
+		return false
+	}
+	isWordRune := func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
+	for offset := 0; offset <= len(text)-len(words); {
+		index := strings.Index(text[offset:], words)
+		if index < 0 {
+			return false
+		}
+		start := offset + index
+		end := start + len(words)
+		before, _ := utf8.DecodeLastRuneInString(text[:start])
+		after, _ := utf8.DecodeRuneInString(text[end:])
+		if (start == 0 || !isWordRune(before)) && (end == len(text) || !isWordRune(after)) {
+			return true
+		}
+		_, size := utf8.DecodeRuneInString(text[start:])
+		offset = start + size
+	}
+	return false
 }
 
 // "getter" for compiled regex expression

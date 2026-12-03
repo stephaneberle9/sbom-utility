@@ -201,3 +201,27 @@ func TestLicensePolicyInvalidFamilyKeywords2(t *testing.T) {
 		t.Errorf("isValidUsagePolicy(): returned: %t; expected: %t", true, false)
 	}
 }
+
+func TestContainsFamilyNameMatchesWholeWordsOnly(t *testing.T) {
+	tests := []struct {
+		licenseName string
+		familyName  string
+		expected    bool
+	}{
+		{"Bouncy Castle Licence", "Bouncy-Castle", true},
+		{"(Bouncy Castle)", "Bouncy-Castle", true},
+		{"BSD 4.3 RENO License", "BSD-4.3", true},
+		{"BSD 4.31 License", "BSD-4.3", false},
+		{"BSD 2-Clause NetBSD License", "Net", false},
+		{"Inner-Net", "Net", true},
+		{"libcurl", "curl", false},
+		{"pyOpenSSL", "OpenSSL", false},
+		{"GNU Affero General Public License", "GPL", false},
+		{"AGPL", "GPL", false},
+	}
+	for _, test := range tests {
+		if actual := containsFamilyName(test.licenseName, test.familyName); actual != test.expected {
+			t.Errorf("containsFamilyName(%q, %q): returned: %t; expected: %t", test.licenseName, test.familyName, actual, test.expected)
+		}
+	}
+}
