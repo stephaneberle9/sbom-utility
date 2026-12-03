@@ -97,7 +97,9 @@
                 "https://github.com/JetBrains/intellij-deps-jdom/blob/master/LICENSE.txt",
                 "https://scancode-licensedb.aboutcode.org/jdom.html"
             ],
-            "notes": "Permissive license based on Apache 1.1. Includes naming restrictions (cannot use 'JDOM' to endorse products or in product names without permission) and optional acknowledgment request."
+            "notes": [
+                "Permissive license based on Apache 1.1. Includes naming restrictions (cannot use 'JDOM' to endorse products or in product names without permission) and optional acknowledgment request."
+            ]
         },
         {
             "id": "0BSD",
@@ -3660,7 +3662,9 @@
                 "https://github.com/codehaus-plexus/plexus-classworlds/blob/master/LICENSE.txt",
                 "https://fedoraproject.org/wiki/Licensing/Plexus_Classworlds_License"
             ],
-            "notes": "Permissive BSD-style license with 5 conditions. Includes naming/trademark restrictions for 'classworlds'. Also used by dom4j. Note: Modern plexus-classworlds (2.x) is now Apache-2.0 licensed."
+            "notes": [
+                "Permissive BSD-style license with 5 conditions. Includes naming/trademark restrictions for 'classworlds'. Also used by dom4j. Note: Modern plexus-classworlds (2.x) is now Apache-2.0 licensed."
+            ]
         },
         {
             "id": "PostgreSQL",

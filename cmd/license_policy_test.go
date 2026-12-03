@@ -142,6 +142,19 @@ func innerTestLicensePolicyList(t *testing.T, testInfo *LicenseTestInfo) (output
 // 4. schema.POLICY_NEEDS_REVIEW AND schema.POLICY_ALLOW
 // 5. schema.POLICY_NEEDS_REVIEW AND schema.POLICY_NEEDS_REVIEW
 // 6. schema.POLICY_ALLOW AND schema.POLICY_ALLOW
+// The CLI only logs a warning when the policy file cannot be loaded, so a malformed entry
+// (e.g., a string where an array is expected) would otherwise go unnoticed.
+func TestLicensePolicyConfigFilesLoadWithoutError(t *testing.T) {
+	// the repository's license.json (as passed via --config-license)
+	if err := new(schema.LicensePolicyConfig).LoadHashPolicyConfigurationFile(DEFAULT_LICENSE_POLICY_CONFIG, ""); err != nil {
+		t.Errorf("%s: %v", DEFAULT_LICENSE_POLICY_CONFIG, err)
+	}
+	// the embedded default (resources/config/license.json)
+	if err := new(schema.LicensePolicyConfig).LoadHashPolicyConfigurationFile("", DEFAULT_LICENSE_POLICY_CONFIG); err != nil {
+		t.Errorf("embedded %s: %v", DEFAULT_LICENSE_POLICY_CONFIG, err)
+	}
+}
+
 func TestLicensePolicyUsageConjunctionsANDCombinations(t *testing.T) {
 	// Set the policy file to the reduced, 3-entry policy file used to test the 3 policy states
 	testPolicyConfig, err := LoadCustomPolicyFile(POLICY_FILE_GOOD_BAD_MAYBE)
