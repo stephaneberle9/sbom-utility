@@ -458,6 +458,29 @@ func TestLicensePolicyMatchByIdFailureFoo(t *testing.T) {
 // - NOTE: uses the default policy file (license.json)
 //------------------------------------------------------
 
+// A name that contains several family names ("BSD" and "BSD-4.3") must always resolve to the most
+// specific family; the family names are kept in a map, so a single lookup could pass by chance.
+func TestLicensePolicyMatchByFamilyNameMostSpecificFamilyWins(t *testing.T) {
+	LICENSE_CHOICE := schema.CDXLicenseChoice{
+		License: &schema.CDXLicense{
+			Name: "BSD 4.3 RENO License",
+		},
+	}
+	EXPECTED_ID := "BSD-4.3RENO"
+	EXPECTED_POLICY := schema.POLICY_NEEDS_REVIEW
+
+	for i := 0; i < 50; i++ {
+		policy, err := LicensePolicyConfig.FindPolicyByNameOrUrlInFamily(LICENSE_CHOICE)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if policy.Id != EXPECTED_ID || policy.UsagePolicy != EXPECTED_POLICY {
+			t.Fatalf("FindPolicyByNameOrUrlInFamily(): name: %s, returned: %s (%s) in attempt %d; expected: %s (%s)",
+				LICENSE_CHOICE.License.Name, policy.Id, policy.UsagePolicy, i+1, EXPECTED_ID, EXPECTED_POLICY)
+		}
+	}
+}
+
 func TestLicensePolicyMatchByFamilyNameBadExpression(t *testing.T) {
 	// Assure OR appearance results in UNDEFINED
 	LICENSE_CHOICE := schema.CDXLicenseChoice{

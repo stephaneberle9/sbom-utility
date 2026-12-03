@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 
@@ -571,10 +572,7 @@ func (config *LicensePolicyConfig) searchForLicenseFamilyName(licenseName string
 		return
 	}
 
-	keys := familyNameMap.Keys()
-
-	for _, key := range keys {
-		familyName = key.(string)
+	for _, familyName = range sortedFamilyNamesMostSpecificFirst(familyNameMap) {
 		getLogger().Debugf("Searching for familyName: '%s' in License Name: %s", familyName, licenseName)
 		found = containsFamilyName(licenseName, familyName)
 
@@ -584,6 +582,28 @@ func (config *LicensePolicyConfig) searchForLicenseFamilyName(licenseName string
 		}
 	}
 
+	return
+}
+
+// Returns the distinct family names of the given hashmap, longest (i.e., most specific) first and
+// alphabetically among names of equal length. A license name can contain several family names
+// (e.g., "BSD 4.3 RENO License" contains both "BSD" and "BSD-4.3"); searching them in this fixed
+// order makes the most specific family win instead of whichever the map's random order yields first.
+func sortedFamilyNamesMostSpecificFirst(familyNameMap *slicemultimap.MultiMap) (familyNames []string) {
+	seen := make(map[string]bool)
+	for _, key := range familyNameMap.Keys() {
+		familyName := key.(string)
+		if !seen[familyName] {
+			seen[familyName] = true
+			familyNames = append(familyNames, familyName)
+		}
+	}
+	sort.Slice(familyNames, func(i, j int) bool {
+		if len(familyNames[i]) != len(familyNames[j]) {
+			return len(familyNames[i]) > len(familyNames[j])
+		}
+		return familyNames[i] < familyNames[j]
+	})
 	return
 }
 
