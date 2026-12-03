@@ -2551,6 +2551,216 @@
             ]
         },
         {
+            "id": "LLVM-exception",
+            "name": "LLVM Exception",
+            "family": "LLVM-exception",
+            "reference": "https://spdx.org/licenses/LLVM-exception.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "allow",
+            "annotationRefs": [
+                "APPROVED"
+            ],
+            "urls": [
+                "https://llvm.org/foundation/relicensing/LICENSE.txt"
+            ]
+        },
+        {
+            "id": "Swift-exception",
+            "name": "Swift Exception",
+            "family": "Swift-exception",
+            "reference": "https://spdx.org/licenses/Swift-exception.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "allow",
+            "annotationRefs": [
+                "APPROVED"
+            ],
+            "urls": [
+                "https://swift.org/LICENSE.txt"
+            ]
+        },
+        {
+            "id": "LGPL-3.0-linking-exception",
+            "name": "LGPL-3.0 Linking Exception",
+            "family": "LGPL-3.0-linking-exception",
+            "reference": "https://spdx.org/licenses/LGPL-3.0-linking-exception.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "allow",
+            "annotationRefs": [
+                "APPROVED"
+            ]
+        },
+        {
+            "id": "OCaml-LGPL-linking-exception",
+            "name": "OCaml LGPL Linking Exception",
+            "family": "OCaml-LGPL-linking-exception",
+            "reference": "https://spdx.org/licenses/OCaml-LGPL-linking-exception.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "allow",
+            "annotationRefs": [
+                "APPROVED"
+            ],
+            "urls": [
+                "https://caml.inria.fr/ocaml/license.en.html"
+            ]
+        },
+        {
+            "id": "Qt-LGPL-exception-1.1",
+            "name": "Qt LGPL exception 1.1",
+            "family": "Qt-LGPL-exception-1.1",
+            "reference": "https://spdx.org/licenses/Qt-LGPL-exception-1.1.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "allow",
+            "annotationRefs": [
+                "APPROVED"
+            ],
+            "urls": [
+                "http://code.qt.io/cgit/qt/qtbase.git/tree/LGPL_EXCEPTION.txt"
+            ]
+        },
+        {
+            "id": "WxWindows-exception-3.1",
+            "name": "WxWindows Library Exception 3.1",
+            "family": "WxWindows-exception-3.1",
+            "reference": "https://spdx.org/licenses/WxWindows-exception-3.1.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "allow",
+            "annotationRefs": [
+                "APPROVED"
+            ],
+            "urls": [
+                "http://www.opensource.org/licenses/WXwindows"
+            ]
+        },
+        {
+            "id": "GCC-exception-2.0",
+            "name": "GCC Runtime Library exception 2.0",
+            "family": "GCC-exception-2.0",
+            "reference": "https://spdx.org/licenses/GCC-exception-2.0.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "needs-review",
+            "annotationRefs": [
+                "NEEDS-APPROVAL",
+                "GPL-LINK-WARNING",
+                "NEEDS-LEGAL-REVIEW-GPL"
+            ]
+        },
+        {
+            "id": "GCC-exception-3.1",
+            "name": "GCC Runtime Library exception 3.1",
+            "family": "GCC-exception-3.1",
+            "reference": "https://spdx.org/licenses/GCC-exception-3.1.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "needs-review",
+            "annotationRefs": [
+                "NEEDS-APPROVAL",
+                "GPL-LINK-WARNING",
+                "NEEDS-LEGAL-REVIEW-GPL"
+            ],
+            "urls": [
+                "https://www.gnu.org/licenses/gcc-exception-3.1.html"
+            ]
+        },
+        {
+            "id": "Autoconf-exception-2.0",
+            "name": "Autoconf exception 2.0",
+            "family": "Autoconf-exception-2.0",
+            "reference": "https://spdx.org/licenses/Autoconf-exception-2.0.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "needs-review",
+            "annotationRefs": [
+                "NEEDS-APPROVAL",
+                "GPL-LINK-WARNING",
+                "NEEDS-LEGAL-REVIEW-GPL"
+            ]
+        },
+        {
+            "id": "Autoconf-exception-3.0",
+            "name": "Autoconf exception 3.0",
+            "family": "Autoconf-exception-3.0",
+            "reference": "https://spdx.org/licenses/Autoconf-exception-3.0.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "needs-review",
+            "annotationRefs": [
+                "NEEDS-APPROVAL",
+                "GPL-LINK-WARNING",
+                "NEEDS-LEGAL-REVIEW-GPL"
+            ],
+            "urls": [
+                "https://www.gnu.org/licenses/autoconf-exception-3.0.html"
+            ]
+        },
+        {
+            "id": "Bison-exception-2.2",
+            "name": "Bison exception 2.2",
+            "family": "Bison-exception-2.2",
+            "reference": "https://spdx.org/licenses/Bison-exception-2.2.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "needs-review",
+            "annotationRefs": [
+                "NEEDS-APPROVAL",
+                "GPL-LINK-WARNING",
+                "NEEDS-LEGAL-REVIEW-GPL"
+            ]
+        },
+        {
+            "id": "Font-exception-2.0",
+            "name": "Font exception 2.0",
+            "family": "Font-exception-2.0",
+            "reference": "https://spdx.org/licenses/Font-exception-2.0.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "needs-review",
+            "annotationRefs": [
+                "NEEDS-APPROVAL",
+                "GPL-LINK-WARNING",
+                "NEEDS-LEGAL-REVIEW-GPL"
+            ],
+            "urls": [
+                "https://www.gnu.org/licenses/gpl-faq.html#FontException"
+            ]
+        },
+        {
+            "id": "Linux-syscall-note",
+            "name": "Linux Syscall Note",
+            "family": "Linux-syscall-note",
+            "reference": "https://spdx.org/licenses/Linux-syscall-note.html",
+            "osi": false,
+            "fsf": false,
+            "deprecated": false,
+            "usagePolicy": "needs-review",
+            "annotationRefs": [
+                "NEEDS-APPROVAL",
+                "GPL-LINK-WARNING",
+                "NEEDS-LEGAL-REVIEW-GPL"
+            ],
+            "urls": [
+                "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/COPYING"
+            ]
+        },
+        {
             "id": "",
             "name": "GTPL (Globus Toolkit)",
             "family": "GTPL",

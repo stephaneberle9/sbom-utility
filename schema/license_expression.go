@@ -502,18 +502,29 @@ func (expression *CompoundExpression) EvaluateUsagePolicies() (err error) {
 			expression.CompoundUsagePolicy = POLICY_DENY
 		}
 	case WITH:
-		// Undefined Short-circuit:
-		// If either left or right policy is UNDEFINED with the WITH conjunction,
-		// take the result offered by the other term (which could also be UNDEFINED)
-		if expression.LeftUsagePolicy == POLICY_UNDEFINED {
-			// default to right policy (regardless of value)
-			expression.CompoundUsagePolicy = expression.RightUsagePolicy
-			getLogger().Debugf("Left usage policy is UNDEFINED")
+		// Unknown exception:
+		// If the right (exception) policy is UNDEFINED, the exception has not been assessed,
+		// so it must not silently inherit an "allow" from the license it is attached to.
+		// Cap the result at "needs-review"; "deny", "needs-review" and UNDEFINED licenses keep their policy.
+		if expression.RightUsagePolicy == POLICY_UNDEFINED {
+			if expression.LeftUsagePolicy == POLICY_ALLOW {
+				expression.CompoundUsagePolicy = POLICY_NEEDS_REVIEW
+			} else {
+				expression.CompoundUsagePolicy = expression.LeftUsagePolicy
+			}
+			getLogger().Debugf("Right (exception) usage policy is UNDEFINED")
 			return nil
-		} else if expression.RightUsagePolicy == POLICY_UNDEFINED {
-			// default to left policy (regardless of value)
-			expression.CompoundUsagePolicy = expression.LeftUsagePolicy
-			getLogger().Debugf("Right usage policy is UNDEFINED")
+		} else if expression.LeftUsagePolicy == POLICY_UNDEFINED {
+			// Unknown license:
+			// An exception's policy only vouches for the licenses it was assessed with; it says nothing
+			// about a license that has not been assessed. Cap the result at "needs-review" likewise;
+			// "deny" and "needs-review" exceptions keep their policy.
+			if expression.RightUsagePolicy == POLICY_ALLOW {
+				expression.CompoundUsagePolicy = POLICY_NEEDS_REVIEW
+			} else {
+				expression.CompoundUsagePolicy = expression.RightUsagePolicy
+			}
+			getLogger().Debugf("Left (license) usage policy is UNDEFINED")
 			return nil
 		}
 

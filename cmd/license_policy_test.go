@@ -523,7 +523,7 @@ func TestLicensePolicyMatchByFamilyNameBadExpression(t *testing.T) {
 
 func TestLicensePolicyListWrapFalse(t *testing.T) {
 	lti := NewLicensePolicyTestInfoBasic(FORMAT_TEXT, false)
-	lti.ResultExpectedLineCount = 276 // title and data rows
+	lti.ResultExpectedLineCount = 289 // title and data rows
 	// Verify first data row has expected values
 	// sanity (spot) check row values
 	lti.ResultLineContainsValuesAtLineNum = 2
@@ -536,7 +536,7 @@ func TestLicensePolicyListWrapFalse(t *testing.T) {
 
 func TestLicensePolicyListWrapTrue(t *testing.T) {
 	lti := NewLicensePolicyTestInfoBasic(FORMAT_TEXT, true)
-	lti.ResultExpectedLineCount = 436 // title and data rows
+	lti.ResultExpectedLineCount = 463 // title and data rows
 	// sanity (spot) check row values
 	lti.ResultLineContainsValuesAtLineNum = 2
 	lti.ResultLineContainsValues = []string{"0BSD", schema.POLICY_ALLOW}
@@ -764,6 +764,82 @@ func TestLicensePolicyExpressionWithConjunction(t *testing.T) {
 	EXP = "GPL-2.0 WITH OpenJDK-assembly-exception-1.0 WITH Classpath-exception-2.0"
 	EXPECTED_NAME = "GNU General Public License v2.0 only WITH OpenJDK Assembly exception 1.0 WITH Classpath exception 2.0"
 	EXPECTED_POLICY = schema.POLICY_ALLOW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+}
+
+func TestLicensePolicyExpressionWithKnownException(t *testing.T) {
+	EXP := "Apache-2.0 WITH LLVM-exception"
+	EXPECTED_NAME := "Apache License Version 2.0 WITH LLVM Exception"
+	EXPECTED_POLICY := schema.POLICY_ALLOW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	EXP = "GPL-3.0-or-later WITH GCC-exception-3.1"
+	EXPECTED_NAME = "GNU General Public License v3.0 or later WITH GCC Runtime Library exception 3.1"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+}
+
+// An exception without a policy must not inherit "allow" from the license it is attached to
+func TestLicensePolicyExpressionWithUnknownException(t *testing.T) {
+	// "allow" license: capped at "needs-review"
+	EXP := "Apache-2.0 WITH Unknown-exception"
+	EXPECTED_NAME := "Apache License Version 2.0 WITH NOASSERTION"
+	EXPECTED_POLICY := schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// "needs-review" license: unchanged
+	EXP = "BSD-2-Clause-Views WITH Unknown-exception"
+	EXPECTED_NAME = "BSD 2-Clause with views sentence WITH NOASSERTION"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// "deny" license: unchanged
+	EXP = "GPL-2.0-only WITH Unknown-exception"
+	EXPECTED_NAME = "GNU General Public License v2.0 only WITH NOASSERTION"
+	EXPECTED_POLICY = schema.POLICY_DENY
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// unknown license: unchanged
+	EXP = "Unknown-license WITH Unknown-exception"
+	EXPECTED_NAME = "NOASSERTION WITH NOASSERTION"
+	EXPECTED_POLICY = schema.POLICY_UNDEFINED
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// combined with other conjunctions
+	EXP = "MIT AND Apache-2.0 WITH Unknown-exception"
+	EXPECTED_NAME = "MIT License AND Apache License Version 2.0 WITH NOASSERTION"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	EXP = "Apache-2.0 WITH Unknown-exception AND MIT"
+	EXPECTED_NAME = "Apache License Version 2.0 WITH NOASSERTION AND MIT License"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	EXP = "MIT OR Apache-2.0 WITH Unknown-exception"
+	EXPECTED_NAME = "MIT License OR Apache License Version 2.0 WITH NOASSERTION"
+	EXPECTED_POLICY = schema.POLICY_ALLOW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+}
+
+// An exception's policy must not turn a license without a policy into "allow"
+func TestLicensePolicyExpressionWithUnknownLicense(t *testing.T) {
+	// "allow" exception: capped at "needs-review"
+	EXP := "Unknown-license WITH Classpath-exception-2.0"
+	EXPECTED_NAME := "NOASSERTION WITH Classpath exception 2.0"
+	EXPECTED_POLICY := schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// "needs-review" exception: unchanged
+	EXP = "Unknown-license WITH OpenJDK-assembly-exception-1.0"
+	EXPECTED_NAME = "NOASSERTION WITH OpenJDK Assembly exception 1.0"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// combined with other conjunctions
+	EXP = "MIT AND Unknown-license WITH Classpath-exception-2.0"
+	EXPECTED_NAME = "MIT License AND NOASSERTION WITH Classpath exception 2.0"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
 	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
 }
 
