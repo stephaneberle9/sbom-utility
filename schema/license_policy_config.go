@@ -419,6 +419,14 @@ func (config *LicensePolicyConfig) FindPolicy(licenseInfo LicenseInfo) (matchedP
 			return
 		}
 
+		// A family with conflicting usage policies is only a guess at the license,
+		// so give the lookups below the chance to find the actual one, and report
+		// the conflict only if none of them does
+		familyConflict := matchedPolicy.UsagePolicy == POLICY_CONFLICT
+		if familyConflict {
+			matchedPolicy = LicensePolicy{UsagePolicy: POLICY_UNDEFINED}
+		}
+
 		// If no match found, try to find policy by name among all known policies
 		if matchedPolicy.UsagePolicy == POLICY_UNDEFINED {
 			matchedPolicy = config.FindPolicyByName(licenseInfo.LicenseChoice.License.Name)
@@ -436,6 +444,10 @@ func (config *LicensePolicyConfig) FindPolicy(licenseInfo LicenseInfo) (matchedP
 			} else if licenseInfo.LicenseChoice.License.Url != "" {
 				matchedPolicy, err = config.ResolveLicenseExpression(licenseInfo.LicenseChoice.License.Url)
 			}
+		}
+
+		if familyConflict && err == nil && matchedPolicy.UsagePolicy == POLICY_UNDEFINED {
+			matchedPolicy.UsagePolicy = POLICY_CONFLICT
 		}
 	case LC_TYPE_EXPRESSION:
 		// Regular case
@@ -539,9 +551,12 @@ func (config *LicensePolicyConfig) FindPolicyByNameOrUrlInFamily(licenseChoice C
 			// matchedPolicy = arrPolicies[0].(LicensePolicy)
 		// }
 
-		// If we have more than one license in the same family (name), then
-		// check if there are any "usage policy" conflicts to display in report
-		if len(arrPolicies) > 1 {
+		// If no license in the family matches the name or URL, and the family has
+		// more than one license, check if their "usage policies" conflict, to
+		// display in the report. A license matched by name or URL has a policy of
+		// its own, and the policies of the other licenses in its family don't
+		// make it ambiguous.
+		if matchedPolicy.UsagePolicy == POLICY_UNDEFINED && len(arrPolicies) > 1 {
 			conflict := policyConflictExists(arrPolicies)
 			if conflict {
 				getLogger().Tracef("Usage policy conflict for license family name=`%s` ", licenseName)

@@ -494,6 +494,56 @@ func TestLicensePolicyMatchByFamilyNameMostSpecificFamilyWins(t *testing.T) {
 	}
 }
 
+// The GPL-2.0 family mixes allow, deny and needs-review licenses, but a license
+// name or URL that matches one of them resolves to that license's own policy
+func TestLicensePolicyMatchInConflictingFamilyResolvesToMatchedLicense(t *testing.T) {
+	TESTS := []struct {
+		name, url, expectedId, expectedPolicy string
+	}{
+		{"GNU General Public License, version 2 with the GNU Classpath Exception", "",
+			"GPL-2.0-with-classpath-exception", schema.POLICY_ALLOW},
+		{"Some GPL 2.0 License", "https://www.gnu.org/software/classpath/license.html",
+			"GPL-2.0-with-classpath-exception", schema.POLICY_ALLOW},
+		{"Some GPL 2.0 License", "https://opensource.org/licenses/MIT",
+			"MIT", schema.POLICY_ALLOW},
+	}
+	for _, test := range TESTS {
+		licenseInfo := schema.LicenseInfo{
+			LicenseChoiceTypeValue: schema.LC_TYPE_NAME,
+			LicenseChoice: schema.CDXLicenseChoice{
+				License: &schema.CDXLicense{Name: test.name, Url: test.url},
+			},
+		}
+		policy, err := LicensePolicyConfig.FindPolicy(licenseInfo)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if policy.Id != test.expectedId || policy.UsagePolicy != test.expectedPolicy {
+			t.Errorf("FindPolicy(): name: %s, url: %s, returned: %s (%s); expected: %s (%s)",
+				test.name, test.url, policy.Id, policy.UsagePolicy, test.expectedId, test.expectedPolicy)
+		}
+	}
+}
+
+// A license name that only matches a family with conflicting usage policies
+// remains a conflict
+func TestLicensePolicyMatchInConflictingFamilyOnlyIsConflict(t *testing.T) {
+	licenseInfo := schema.LicenseInfo{
+		LicenseChoiceTypeValue: schema.LC_TYPE_NAME,
+		LicenseChoice: schema.CDXLicenseChoice{
+			License: &schema.CDXLicense{Name: "Some GPL 2.0 License"},
+		},
+	}
+	policy, err := LicensePolicyConfig.FindPolicy(licenseInfo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if policy.UsagePolicy != schema.POLICY_CONFLICT {
+		t.Errorf("FindPolicy(): name: %s, returned: %s (%s); expected: %s",
+			licenseInfo.LicenseChoice.License.Name, policy.Id, policy.UsagePolicy, schema.POLICY_CONFLICT)
+	}
+}
+
 func TestLicensePolicyMatchByFamilyNameBadExpression(t *testing.T) {
 	// Assure OR appearance results in UNDEFINED
 	LICENSE_CHOICE := schema.CDXLicenseChoice{
