@@ -870,6 +870,46 @@ func TestLicensePolicyExpressionWithKnownException(t *testing.T) {
 	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
 }
 
+// An exception's policy applies only to the license family it was assessed with (its own family);
+// attached to a license of another family, the stricter of both policies applies
+func TestLicensePolicyExpressionWithExceptionOfAnotherFamily(t *testing.T) {
+	// LLVM-exception is assessed with Apache-2.0, not with GPL-3.0
+	EXP := "GPL-3.0-only WITH LLVM-exception"
+	EXPECTED_NAME := "GNU General Public License v3.0 only WITH LLVM Exception"
+	EXPECTED_POLICY := schema.POLICY_DENY
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// Classpath-exception-2.0 belongs to GPL-2.0, not to GPL-3.0
+	EXP = "GPL-3.0-only WITH Classpath-exception-2.0"
+	EXPECTED_NAME = "GNU General Public License v3.0 only WITH Classpath exception 2.0"
+	EXPECTED_POLICY = schema.POLICY_DENY
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// GCC-exception-3.1 belongs to GPL-3.0; with an allowed license of another family, its own
+	// "needs-review" is the stricter policy
+	EXP = "Apache-2.0 WITH GCC-exception-3.1"
+	EXPECTED_NAME = "Apache License Version 2.0 WITH GCC Runtime Library exception 3.1"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// Exceptions of both families chained: they share no family, so the license's "deny" wins
+	EXP = "GPL-2.0 WITH Classpath-exception-2.0 WITH LLVM-exception"
+	EXPECTED_NAME = "GNU General Public License v2.0 only WITH Classpath exception 2.0 WITH LLVM Exception"
+	EXPECTED_POLICY = schema.POLICY_DENY
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	// Exceptions of the license's family keep their policy
+	EXP = "GPL-2.0-or-later WITH Universal-FOSS-exception-1.0"
+	EXPECTED_NAME = "GNU General Public License v2.0 or later WITH Universal FOSS Exception Version 1.0"
+	EXPECTED_POLICY = schema.POLICY_ALLOW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+
+	EXP = "GPL-2.0-only WITH Linux-syscall-note"
+	EXPECTED_NAME = "GNU General Public License v2.0 only WITH Linux Syscall Note"
+	EXPECTED_POLICY = schema.POLICY_NEEDS_REVIEW
+	innerTestLicenseExpressionParsing(t, EXP, EXPECTED_NAME, EXPECTED_POLICY)
+}
+
 // An exception without a policy must not inherit "allow" from the license it is attached to
 func TestLicensePolicyExpressionWithUnknownException(t *testing.T) {
 	// "allow" license: capped at "needs-review"

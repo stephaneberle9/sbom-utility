@@ -1925,7 +1925,7 @@
         {
             "id": "Universal-FOSS-exception-1.0",
             "name": "Universal FOSS Exception Version 1.0",
-            "family": "FOSS",
+            "family": "GPL-2.0",
             "reference": "https://spdx.org/licenses/Universal-FOSS-exception-1.0.html",
             "osi": false,
             "fsf": true,
@@ -2648,7 +2648,7 @@
         {
             "id": "GCC-exception-2.0",
             "name": "GCC Runtime Library exception 2.0",
-            "family": "GCC-exception-2.0",
+            "family": "GPL-2.0",
             "reference": "https://spdx.org/licenses/GCC-exception-2.0.html",
             "osi": false,
             "fsf": false,
@@ -2663,7 +2663,7 @@
         {
             "id": "GCC-exception-3.1",
             "name": "GCC Runtime Library exception 3.1",
-            "family": "GCC-exception-3.1",
+            "family": "GPL-3.0",
             "reference": "https://spdx.org/licenses/GCC-exception-3.1.html",
             "osi": false,
             "fsf": false,
@@ -2681,7 +2681,7 @@
         {
             "id": "Autoconf-exception-2.0",
             "name": "Autoconf exception 2.0",
-            "family": "Autoconf-exception-2.0",
+            "family": "GPL-2.0",
             "reference": "https://spdx.org/licenses/Autoconf-exception-2.0.html",
             "osi": false,
             "fsf": false,
@@ -2696,7 +2696,7 @@
         {
             "id": "Autoconf-exception-3.0",
             "name": "Autoconf exception 3.0",
-            "family": "Autoconf-exception-3.0",
+            "family": "GPL-3.0",
             "reference": "https://spdx.org/licenses/Autoconf-exception-3.0.html",
             "osi": false,
             "fsf": false,
@@ -2714,7 +2714,7 @@
         {
             "id": "Bison-exception-2.2",
             "name": "Bison exception 2.2",
-            "family": "Bison-exception-2.2",
+            "family": "GPL-3.0",
             "reference": "https://spdx.org/licenses/Bison-exception-2.2.html",
             "osi": false,
             "fsf": false,
@@ -2729,7 +2729,7 @@
         {
             "id": "Font-exception-2.0",
             "name": "Font exception 2.0",
-            "family": "Font-exception-2.0",
+            "family": "GPL-2.0",
             "reference": "https://spdx.org/licenses/Font-exception-2.0.html",
             "osi": false,
             "fsf": false,
@@ -2747,7 +2747,7 @@
         {
             "id": "Linux-syscall-note",
             "name": "Linux Syscall Note",
-            "family": "Linux-syscall-note",
+            "family": "GPL-2.0",
             "reference": "https://spdx.org/licenses/Linux-syscall-note.html",
             "osi": false,
             "fsf": false,

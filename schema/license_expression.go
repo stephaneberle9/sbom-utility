@@ -528,25 +528,16 @@ func (expression *CompoundExpression) EvaluateUsagePolicies() (err error) {
 			return nil
 		}
 
-		// This "allow" comparator block covers 3 of the 9 combinations:
-		// 1. POLICY_ALLOW WITH POLICY_ALLOW
-		// 2. POLICY_NEEDS_REVIEW WITH POLICY_ALLOW
-		// 3. POLICY_DENY WITH POLICY_ALLOW
-		if expression.RightUsagePolicy == POLICY_ALLOW {
-			expression.CompoundUsagePolicy = POLICY_ALLOW
-		} else if expression.RightUsagePolicy == POLICY_NEEDS_REVIEW {
-			// This "needs-review" comparator covers 2 of the 6 combinations:
-			// 4. POLICY_ALLOW WITH POLICY_NEEDS_REVIEW
-			// 5. POLICY_NEEDS_REVIEW WITH POLICY_NEEDS_REVIEW
-			// 6. POLICY_DENY WITH POLICY_NEEDS_REVIEW
-			expression.CompoundUsagePolicy = POLICY_NEEDS_REVIEW
-		} else {
-			// This leaves the only remaining combination:
-			// 7. POLICY_ALLOW WITH POLICY_DENY
-			// 8. POLICY_NEEDS_REVIEW WITH POLICY_DENY
-			// 9. POLICY_DENY WITH POLICY_DENY
-			expression.CompoundUsagePolicy = POLICY_DENY
+		// An exception is assessed together with the license family it modifies (its own family),
+		// e.g. Classpath-exception-2.0 with GPL-2.0. Within that family its policy applies;
+		// attached to a license of another family it vouches for nothing, and the stricter of
+		// both policies applies, as for AND.
+		if family := expression.leftFamily(); family == "" || family != expression.rightFamily() {
+			expression.CompoundUsagePolicy = stricterUsagePolicy(expression.LeftUsagePolicy, expression.RightUsagePolicy)
+			getLogger().Debugf("License and exception belong to different families")
+			return nil
 		}
+		expression.CompoundUsagePolicy = expression.RightUsagePolicy
 	case CONJUNCTION_UNDEFINED:
 		// Test for simple expression (i.e., "(" compound-expression ")" )
 		// which is the only valid one that does not have an AND, OR or WITH conjunction
@@ -571,4 +562,37 @@ func (expression *CompoundExpression) EvaluateUsagePolicies() (err error) {
 		expression.CompoundUsagePolicy)
 
 	return nil
+}
+
+// leftFamily and rightFamily return the license family of the operand: the family of its policy
+// for a simple operand, the family both operands of a compound share (e.g. the exceptions of
+// "A WITH B WITH C", folded to "A WITH (B OR C)"), or "" when there is none.
+func (expression *CompoundExpression) leftFamily() string {
+	return operandFamily(expression.LeftPolicy, expression.CompoundLeft)
+}
+
+func (expression *CompoundExpression) rightFamily() string {
+	return operandFamily(expression.RightPolicy, expression.CompoundRight)
+}
+
+func operandFamily(policy LicensePolicy, compound *CompoundExpression) string {
+	if compound == nil {
+		return policy.Family
+	}
+	if family := compound.leftFamily(); family == compound.rightFamily() {
+		return family
+	}
+	return ""
+}
+
+// stricterUsagePolicy returns "deny" if either policy is "deny", else "needs-review" if either
+// is "needs-review", else "allow".
+func stricterUsagePolicy(left string, right string) string {
+	if left == POLICY_DENY || right == POLICY_DENY {
+		return POLICY_DENY
+	}
+	if left == POLICY_NEEDS_REVIEW || right == POLICY_NEEDS_REVIEW {
+		return POLICY_NEEDS_REVIEW
+	}
+	return POLICY_ALLOW
 }
