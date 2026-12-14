@@ -869,7 +869,7 @@ func TestHashCDXLicenseBSD(t *testing.T) {
 func TestHashCDXLicenseCDDL(t *testing.T) {
 	EXPECTED_LICENSE := "Common Development and Distribution License 1.1"
 	EXPECTED_LICENSE_URLS := "https://javaee.github.io/glassfish/LICENSE"
-	EXPECTED_USAGE_POLICY := schema.POLICY_NEEDS_REVIEW
+	EXPECTED_USAGE_POLICY := schema.POLICY_ALLOW
 
 	CDX_LICENSE_NAME := "https://glassfish.java.net/public/CDDL+GPL_1_1.html, https://glassfish.java.net/public/CDDL+GPL_1_1.html"
 	CDX_LICENSE_URL := ""
@@ -902,7 +902,7 @@ func TestHashCDXLicenseEPL(t *testing.T) {
 	//
 	EXPECTED_LICENSE := "Eclipse Public License 1.0"
 	EXPECTED_LICENSE_URLS := "https://www.eclipse.org/legal/epl-v10.html"
-	EXPECTED_USAGE_POLICY := schema.POLICY_NEEDS_REVIEW
+	EXPECTED_USAGE_POLICY := schema.POLICY_ALLOW
 
 	CDX_LICENSE_NAME := "Eclipse Public License 1.0"
 	CDX_LICENSE_URL := "http://www.eclipse.org/legal/epl-v10.html"
