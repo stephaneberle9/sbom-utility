@@ -1897,9 +1897,9 @@
             "reference": "https://spdx.org/licenses/FSL-1.1-ALv2.html",
             "osi": false,
             "fsf": true,
-            "usagePolicy": "allow",
+            "usagePolicy": "needs-review",
             "annotationRefs": [
-                "APPROVED"
+                "NEEDS-APPROVAL"
             ],
             "urls": [
                 "https://fsl.software/FSL-1.1-ALv2.template.md"
